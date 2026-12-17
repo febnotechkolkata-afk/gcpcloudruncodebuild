@@ -12,7 +12,7 @@ public class MyController {
 
     @GetMapping("/hello")
     public String hello() {
-        return "Hello  World galo!!!";
+        return "Hello  World World!!!";
     }
 
     @GetMapping("/health")
