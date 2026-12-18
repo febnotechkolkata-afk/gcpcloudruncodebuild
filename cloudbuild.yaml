@@ -1,0 +1,39 @@
+steps:
+  # 1. Build the Docker image from hello-gkc/Dockerfile
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_GAR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$SHORT_SHA'
+      - '-f'
+      - 'hello-gkc/Dockerfile'
+      - 'hello-gkc'
+
+  # 2. Push the image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_GAR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$SHORT_SHA'
+
+  # 3. Deploy to GKE
+  - name: 'gcr.io/cloud-builders/gke-deploy'
+    args:
+      - 'run'
+      - '--filename=${_K8S_MANIFEST}'
+      - '--image=${_GAR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$SHORT_SHA'
+      - '--location=${_GKE_ZONE}'
+      - '--cluster=${_GKE_CLUSTER}'
+
+substitutions:
+  _GAR_LOCATION: us-central1
+  _REPOSITORY: my-repo
+  _IMAGE: hello-gkc
+  _GKE_ZONE: us-central1-a
+  _GKE_CLUSTER: cluster-1
+  _K8S_MANIFEST: k8s/deployment.yaml
+
+images:
+  - '${_GAR_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/${_IMAGE}:$SHORT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
